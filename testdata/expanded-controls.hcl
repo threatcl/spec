@@ -1,4 +1,4 @@
-spec_version = "0.8.6"
+spec_version = "0.8.7"
 
 component "control" "legacy_control" {
   description = "Valid controls only"

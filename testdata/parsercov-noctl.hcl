@@ -1,1 +1,1 @@
-spec_version = "0.8.6"
+spec_version = "0.8.7"

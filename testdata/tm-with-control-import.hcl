@@ -1,4 +1,4 @@
-spec_version = "0.8.6"
+spec_version = "0.8.7"
 
 threatmodel "test_control_import" {
   imports = ["expanded-controls.hcl"]
