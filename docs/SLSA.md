@@ -5,11 +5,13 @@ Software Artifacts) posture of `github.com/threatcl/spec`. It states where we
 are today, where we're going, and maps every planned change to a specific SLSA
 **track** and **level**.
 
-> **Status:** Phases 0–4 complete. Phase 2 rulesets are active on the repo
+> **Status:** Phases 0–5 complete. Phase 2 rulesets are active on the repo
 > (commit + tag signing in force); the first attested release is produced when
 > the next `vX.Y.Z` tag is pushed (see [Verification](#verification)). Phase 4
 > adds scanning (govulncheck, dependency-review, zizmor, CodeQL), runner
 > hardening, and per-release SBOMs — mirroring `threatcl/threatcl`'s phase 5.
+> Phase 5 flips harden-runner from egress *auditing* to egress *enforcement*
+> (`block` + per-job `allowed-endpoints`) on every workflow job.
 
 ## What this repo is (and why it matters for SLSA)
 
@@ -103,6 +105,7 @@ Source and Build tracks trustworthy (and improve OpenSSF Scorecard).
 | **4** | CodeQL with `security-extended` | Hygiene — SAST over the library source |
 | **4** | harden-runner (egress audit) + `persist-credentials: false` on every job | Hygiene — runner egress visibility; no ambient git credentials after checkout |
 | **4** | SPDX SBOM per released archive (checksummed + attested) | Strengthens Build-track artifact transparency |
+| **5** | harden-runner `egress-policy: block` + per-job `allowed-endpoints` on every job | Hygiene — egress *enforcement*: a compromised dependency or action can no longer exfiltrate to arbitrary hosts |
 
 ### Caveat on "Build L3" via native GitHub attestations
 
@@ -150,6 +153,36 @@ bounded — the high-value compiled-binary provenance belongs downstream in the
   `golang.org/x/net` (v0.55.0), and `github.com/go-jose/go-jose/v4` (v4.1.4).
   All new actions are SHA-pinned with version comments and least-privilege
   `permissions`.
+- [x] **Phase 5** — Egress enforcement: every job's harden-runner flipped from
+  `egress-policy: audit` to `block` with an explicit per-job
+  `allowed-endpoints` list (supersedes #41). The lists come from the egress
+  observed across the audit-mode runs since Phase 4 (eleven releases, v0.5.1
+  → v0.8.7), plus documented cache-miss paths: the Go toolchain and module
+  infra, and setup-go's `go.dev`/`dl.google.com` fallback for a Go release
+  not yet in its manifest. Notable entries:
+  - `testvet` needs `raw.githubusercontent.com` for the tests themselves (the
+    remote `including` fixture in `testdata/including/corp-app-remote.hcl`).
+  - `zizmor` needs `pypi.org` + `files.pythonhosted.org`: zizmor-action now
+    pip-downloads a hash-pinned zizmor wheel instead of pulling a `ghcr.io`
+    container.
+  - `release` adds the publish endpoints (`uploads.github.com`, Sigstore
+    `fulcio`/`rekor`/`tuf-repo-cdn` for the attestation, anchore for syft).
+
+  The agent implicitly allows the Actions control plane
+  (`*.actions.githubusercontent.com`, `codeload.github.com`, results blob
+  storage) and StepSecurity's own API. It also implicitly allows `github.com`,
+  `*.github.com`, `*.githubapp.com` and `ghcr.io`, but only when a
+  StepSecurity API call at job start succeeds — so `github.com`,
+  `api.github.com` and `uploads.github.com` stay listed explicitly.
+
+  **When a job fails on a blocked endpoint** (typically after a Dependabot
+  action bump changes what an action downloads): the harden-runner post step
+  prints the agent log, including each `domain resolved:` / `endpoint called`
+  line, and links the run's StepSecurity insights page. Add the endpoint to
+  that job's list. PR CI exercises every job except `release`, which runs
+  only on tags; its attest step runs before `gh release create`, so a blocked
+  endpoint fails the run before anything is published. Fix the list on
+  `main` and tag the next patch version.
 
 ## Maintainer checklist — GitHub settings (Phase 2)
 
