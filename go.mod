@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
-	github.com/emicklei/dot v1.11.0
+	github.com/emicklei/dot v1.11.1
 	github.com/goccy/go-graphviz v0.2.10
 	github.com/google/go-cmp v0.7.0
 	github.com/hashicorp/go-getter v1.8.10
