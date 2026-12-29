@@ -1,3 +1,14 @@
+## 0.8.8
+
+### 29 Dec, 2026
+
+CHANGES:
+
+* Bump github.com/hashicorp/hcl/v2 to v2.26.0
+* Bump github.com/zclconf/go-cty to v1.20.1
+* Bump github.com/emicklei/dot to v1.11.1
+* Bump golang.org/x/text to v0.45.0
+
 ## 0.8.7
 
 ### 12 Dec, 2026

@@ -1,4 +1,4 @@
-spec_version = "0.8.7"
+spec_version = "0.8.8"
 
 threatmodel "parsercov_empty_expanded" {
   imports = ["parsercov-noctl.hcl"]
