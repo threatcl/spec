@@ -1,4 +1,4 @@
-spec_version = "0.8.7"
+spec_version = "0.8.8"
 
 threatmodel "Coverage Castle Base" {
   description = "Base model for include coverage"

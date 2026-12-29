@@ -1,4 +1,4 @@
-spec_version = "0.8.7"
+spec_version = "0.8.8"
 
 threatmodel "parsercov_bare_expanded" {
   imports = ["parsercov-controls.hcl"]

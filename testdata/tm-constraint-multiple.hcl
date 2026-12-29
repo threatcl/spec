@@ -1,4 +1,4 @@
- spec_version = "0.8.7"
+ spec_version = "0.8.8"
 
  threatmodel "multi tm1" {
    description = "A threat model that trips multiple constraints"

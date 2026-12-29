@@ -1,4 +1,4 @@
-spec_version = "0.8.7"
+spec_version = "0.8.8"
 
 threatmodel "constraintcov expanded" {
   description = "Threat model with a deprecated expanded_control block"
